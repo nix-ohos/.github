@@ -33,7 +33,7 @@ Nixpkgs。这不是 NixOS：Nix 以单用户方式装在 HiShell 终端应用里
 在 HiShell 里运行，文件来自[最新版本](https://github.com/nix-ohos/nix/releases)：
 
 ```sh
-curl -LO https://github.com/nix-ohos/nix/releases/download/2.35.7-ohos.1/nix-2.35.7-aarch64-ohos.tar.gz
+curl -LO https://github.com/nix-ohos/nix/releases/download/2.35.7-ohos.3/nix-2.35.7-aarch64-ohos.tar.gz
 tar xzf nix-2.35.7-aarch64-ohos.tar.gz
 sh nix-2.35.7-aarch64-ohos/install
 ```
@@ -41,16 +41,33 @@ sh nix-2.35.7-aarch64-ohos/install
 然后新开一个 HiShell 标签页。Nix 装在 HiShell 的私有目录
 `/data/storage/el2/base/files/nix` 里，清除 HiShell 的数据会把它一起删掉。
 
+升级时，用同样的方式运行新版本的安装器即可，已装的包会保留。也可以用
+`nix upgrade-nix`，但 profile 由 `nix profile` 管理时不行。
+
 ## 使用
 
-在原本使用 Nixpkgs 的地方改用这个分支即可：
+安装器把 flake registry 里的 `nixpkgs` 和 `home-manager` 指向了这两个分支，
+所以常用命令可以直接用：
 
 ```sh
-nix run github:nix-ohos/nixpkgs/ohos-26.11#hello
-nix shell github:nix-ohos/nixpkgs/ohos-26.11#ripgrep
+nix run nixpkgs#hello
+nix shell nixpkgs#ripgrep
+nix profile add nixpkgs#jq
 ```
 
+在自己的 flake 里，把 Nixpkgs 输入写成 `github:nix-ohos/nixpkgs/ohos-26.11`。
 缓存里还没有的包会在设备上构建。
+
+## Home Manager
+
+按 [Home Manager 手册](https://nix-community.github.io/home-manager/)里独立
+安装的步骤即可：
+
+```sh
+nix run home-manager -- init --switch
+```
+
+在鸿蒙上，`init` 生成的 flake 会使用这两个分支，`targets.ohos` 默认开启。
 
 ## 已知限制
 
@@ -59,9 +76,11 @@ nix shell github:nix-ohos/nixpkgs/ohos-26.11#ripgrep
 - 主线程栈固定为 8 MiB，所以 Nix 表达式里极深的递归会直接崩溃，而不是报
   `max-call-depth`。
 - 系统每次开机大约只允许启动 30 万次程序，长时间的构建需要中途重启。
-- 目前拉取 `github:` flake 会失败，因为 home 目录里 Nix 的 Git 缓存看起来
-  属于另一个用户。在下一个版本发布前，请先运行
-  `export XDG_CACHE_HOME=/data/storage/el2/base/files/cache`。
+- 指向 GitHub 分支的 flake 引用（包括 `nixpkgs` 和 `home-manager`）要通过
+  GitHub API 解析，不带 token 时每个 IP 每小时只能请求 60 次。多人共用出口
+  IP 时，在 `~/.config/nix/nix.conf` 里加上 `access-tokens = github.com=<token>`。
+- 每次构建的代码签名都不同，所以在设备上重新构建的包和缓存里的版本签名不
+  同，`nix build --rebuild` 会报告结果不确定。
 
 ## 许可证
 

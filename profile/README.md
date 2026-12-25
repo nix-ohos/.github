@@ -38,7 +38,7 @@ Run in HiShell, using the file from the
 [latest release](https://github.com/nix-ohos/nix/releases):
 
 ```sh
-curl -LO https://github.com/nix-ohos/nix/releases/download/2.35.7-ohos.1/nix-2.35.7-aarch64-ohos.tar.gz
+curl -LO https://github.com/nix-ohos/nix/releases/download/2.35.7-ohos.3/nix-2.35.7-aarch64-ohos.tar.gz
 tar xzf nix-2.35.7-aarch64-ohos.tar.gz
 sh nix-2.35.7-aarch64-ohos/install
 ```
@@ -46,16 +46,35 @@ sh nix-2.35.7-aarch64-ohos/install
 Then open a new HiShell tab. Nix lives in HiShell's private storage,
 `/data/storage/el2/base/files/nix`; clearing HiShell's data removes it.
 
+To upgrade, run the installer of a newer release the same way; installed
+packages are kept. `nix upgrade-nix` works too, unless the profile is managed
+by `nix profile`.
+
 ## Usage
 
-Use the Nixpkgs fork wherever you would use Nixpkgs:
+The installer points `nixpkgs` and `home-manager` in the flake registry at
+the forks, so the usual commands work:
 
 ```sh
-nix run github:nix-ohos/nixpkgs/ohos-26.11#hello
-nix shell github:nix-ohos/nixpkgs/ohos-26.11#ripgrep
+nix run nixpkgs#hello
+nix shell nixpkgs#ripgrep
+nix profile add nixpkgs#jq
 ```
 
-Packages that are not in the cache yet are built on the device.
+In your own flakes, use `github:nix-ohos/nixpkgs/ohos-26.11` as the Nixpkgs
+input. Packages that are not in the cache yet are built on the device.
+
+## Home Manager
+
+Follow the standalone setup of the
+[Home Manager manual](https://nix-community.github.io/home-manager/):
+
+```sh
+nix run home-manager -- init --switch
+```
+
+On HarmonyOS, `init` writes a flake that uses the two forks, and
+`targets.ohos` is enabled by default.
 
 ## Caveats
 
@@ -65,9 +84,13 @@ Packages that are not in the cache yet are built on the device.
   expressions crashes instead of reporting `max-call-depth`.
 - The system allows only about 300,000 program starts per boot. Long builds
   need a reboot partway through.
-- Fetching `github:` flakes currently fails because Nix's Git cache in the home
-  directory looks owned by another user. Until the next release, run
-  `export XDG_CACHE_HOME=/data/storage/el2/base/files/cache` first.
+- Flake references to GitHub branches, `nixpkgs` and `home-manager` included,
+  are resolved through the GitHub API, which allows 60 requests per hour per IP
+  address without a token. Behind a shared IP address, add
+  `access-tokens = github.com=<token>` to `~/.config/nix/nix.conf`.
+- Code signatures differ on every build, so a package rebuilt on the device
+  differs from the cached one in its signature, and `nix build --rebuild`
+  reports it as not deterministic.
 
 ## License
 
