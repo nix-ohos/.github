@@ -33,7 +33,7 @@ Nixpkgs。这不是 NixOS：Nix 以单用户方式装在 HiShell 终端应用里
 在 HiShell 里运行，文件来自[最新版本](https://github.com/nix-ohos/nix/releases)：
 
 ```sh
-curl -LO https://github.com/nix-ohos/nix/releases/download/2.35.7-ohos.3/nix-2.35.7-aarch64-ohos.tar.gz
+curl -LO https://github.com/nix-ohos/nix/releases/download/2.35.7-ohos.4/nix-2.35.7-aarch64-ohos.tar.gz
 tar xzf nix-2.35.7-aarch64-ohos.tar.gz
 sh nix-2.35.7-aarch64-ohos/install
 ```
@@ -55,8 +55,13 @@ nix shell nixpkgs#ripgrep
 nix profile add nixpkgs#jq
 ```
 
-在自己的 flake 里，把 Nixpkgs 输入写成 `github:nix-ohos/nixpkgs/ohos-26.11`。
-缓存里还没有的包会在设备上构建。
+安装器还会订阅一个 `nixpkgs` channel（Nixpkgs 鸿蒙分支的 tarball），所以
+不用 flake 的命令也能用：`nix-shell -p hello`、`nix-env -iA nixpkgs.hello`、
+`import <nixpkgs>`。不需要的话，给安装器加上 `--no-channel-add`。
+
+在自己的 flake 里，把 Nixpkgs 输入写成 `github:nix-ohos/nixpkgs/ohos-26.11`，
+系统写成 `aarch64-ohos`。`nix flake init` 的模板用的是上游 Nixpkgs，这两处
+都要改。缓存里还没有的包会在设备上构建。
 
 ## Home Manager
 
@@ -68,6 +73,8 @@ nix run home-manager -- init --switch
 ```
 
 在鸿蒙上，`init` 生成的 flake 会使用这两个分支，`targets.ohos` 默认开启。
+它会让 Home Manager 管理的 shell 加载 Nix，作用和安装器写进 `.zshrc`、
+`.bashrc`、`.profile` 的那一行相同。
 
 ## 已知限制
 
@@ -81,6 +88,8 @@ nix run home-manager -- init --switch
   IP 时，在 `~/.config/nix/nix.conf` 里加上 `access-tokens = github.com=<token>`。
 - 每次构建的代码签名都不同，所以在设备上重新构建的包和缓存里的版本签名不
   同，`nix build --rebuild` 会报告结果不确定。
+- 用 `dlopen` 加载的库不能使用另一个以 `RTLD_GLOBAL` 加载的库的符号。依赖
+  这一点的插件机制需要修改，zsh 的模块就是这样处理的。
 
 ## 许可证
 

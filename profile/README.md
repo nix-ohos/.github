@@ -38,7 +38,7 @@ Run in HiShell, using the file from the
 [latest release](https://github.com/nix-ohos/nix/releases):
 
 ```sh
-curl -LO https://github.com/nix-ohos/nix/releases/download/2.35.7-ohos.3/nix-2.35.7-aarch64-ohos.tar.gz
+curl -LO https://github.com/nix-ohos/nix/releases/download/2.35.7-ohos.4/nix-2.35.7-aarch64-ohos.tar.gz
 tar xzf nix-2.35.7-aarch64-ohos.tar.gz
 sh nix-2.35.7-aarch64-ohos/install
 ```
@@ -61,8 +61,15 @@ nix shell nixpkgs#ripgrep
 nix profile add nixpkgs#jq
 ```
 
+It also subscribes you to a `nixpkgs` channel, a tarball of the Nixpkgs fork's
+branch, so commands without flakes work too: `nix-shell -p hello`,
+`nix-env -iA nixpkgs.hello`, `import <nixpkgs>`. Pass `--no-channel-add` to the
+installer to skip it.
+
 In your own flakes, use `github:nix-ohos/nixpkgs/ohos-26.11` as the Nixpkgs
-input. Packages that are not in the cache yet are built on the device.
+input and `aarch64-ohos` as the system. The templates of `nix flake init` use
+upstream Nixpkgs, so change both there. Packages that are not in the cache yet
+are built on the device.
 
 ## Home Manager
 
@@ -74,7 +81,9 @@ nix run home-manager -- init --switch
 ```
 
 On HarmonyOS, `init` writes a flake that uses the two forks, and
-`targets.ohos` is enabled by default.
+`targets.ohos` is enabled by default. Among other things, it makes the shells
+that Home Manager configures load Nix, as the lines the installer adds to
+`.zshrc`, `.bashrc` and `.profile` do.
 
 ## Caveats
 
@@ -91,6 +100,9 @@ On HarmonyOS, `init` writes a flake that uses the two forks, and
 - Code signatures differ on every build, so a package rebuilt on the device
   differs from the cached one in its signature, and `nix build --rebuild`
   reports it as not deterministic.
+- A library loaded with `dlopen` cannot use the symbols of another library
+  loaded with `RTLD_GLOBAL`. Plugin systems that rely on that need changes, as
+  zsh's modules did.
 
 ## License
 
