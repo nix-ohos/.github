@@ -104,6 +104,10 @@ that Home Manager configures load Nix, as the lines the installer adds to
 - A library loaded with `dlopen` cannot use the symbols of another library
   loaded with `RTLD_GLOBAL`. Plugin systems that rely on that need changes, as
   zsh's modules did.
+- Apps may not use `ptrace` or FUSE, so there is no strace or gdb, and
+  `rclone mount` and similar commands do not work.
+- There is no GHC for HarmonyOS yet, so programs written in Haskell
+  (ShellCheck, pandoc, nixfmt) and packages that need them are not available.
 
 ## License
 

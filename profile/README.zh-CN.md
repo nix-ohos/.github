@@ -91,6 +91,10 @@ nix run home-manager -- init --switch
   同，`nix build --rebuild` 会报告结果不确定。
 - 用 `dlopen` 加载的库不能使用另一个以 `RTLD_GLOBAL` 加载的库的符号。依赖
   这一点的插件机制需要修改，zsh 的模块就是这样处理的。
+- 应用不能使用 `ptrace` 和 FUSE，所以没有 strace 和 gdb，`rclone mount` 之类
+  的命令也用不了。
+- 鸿蒙上还没有 GHC，所以 Haskell 写的程序（ShellCheck、pandoc、nixfmt）以及
+  依赖它们的包都还不可用。
 
 ## 许可证
 
