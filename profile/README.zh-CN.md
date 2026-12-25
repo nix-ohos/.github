@@ -79,7 +79,8 @@ nix run home-manager -- init --switch
 ## 已知限制
 
 - 没有构建沙箱：鸿蒙不允许应用创建 namespace。
-- `nix-store --optimise` 不起作用，因为系统不允许硬链接。
+- `nix-store --optimise` 几乎省不了空间：鸿蒙只允许给符号链接建硬链接，不允许
+  给文件建，所以只有符号链接会被去重。
 - 主线程栈固定为 8 MiB，所以 Nix 表达式里极深的递归会直接崩溃，而不是报
   `max-call-depth`。
 - 系统每次开机大约只允许启动 30 万次程序，长时间的构建需要中途重启。

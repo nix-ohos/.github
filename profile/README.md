@@ -88,7 +88,8 @@ that Home Manager configures load Nix, as the lines the installer adds to
 ## Caveats
 
 - There is no build sandbox: HarmonyOS does not let apps create namespaces.
-- `nix-store --optimise` does nothing, since hard links are not allowed.
+- `nix-store --optimise` saves little: HarmonyOS allows hard links to symbolic
+  links but not to files, so only symbolic links are deduplicated.
 - The main thread's stack is fixed at 8 MiB, so very deep recursion in Nix
   expressions crashes instead of reporting `max-call-depth`.
 - The system allows only about 300,000 program starts per boot. Long builds
