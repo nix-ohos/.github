@@ -33,7 +33,7 @@ Nixpkgs。这不是 NixOS：Nix 以单用户方式装在 HiShell 终端应用里
 在 HiShell 里运行，文件来自[最新版本](https://github.com/nix-ohos/nix/releases)：
 
 ```sh
-curl -LO https://github.com/nix-ohos/nix/releases/download/2.35.7-ohos.4/nix-2.35.7-aarch64-ohos.tar.gz
+curl -LO https://github.com/nix-ohos/nix/releases/download/2.35.7-ohos.5/nix-2.35.7-aarch64-ohos.tar.gz
 tar xzf nix-2.35.7-aarch64-ohos.tar.gz
 sh nix-2.35.7-aarch64-ohos/install
 ```
@@ -83,7 +83,10 @@ nix run home-manager -- init --switch
 
 ## 已知限制
 
-- 没有构建沙箱：鸿蒙不允许应用创建 namespace。
+- 没有构建沙箱：鸿蒙不允许应用创建 namespace。因此输出路径已经存在时
+  （`nix build --rebuild`），Nix 先构建到临时路径，再在文件里把路径改写回来。
+  包含自身 store 路径的文件可能因此布局不同，`nix build --rebuild` 会把这个包
+  报成结果不确定。
 - `nix-store --optimise` 几乎省不了空间：鸿蒙只允许给符号链接建硬链接，不允许
   给文件建，所以只有符号链接会被去重。
 - 主线程栈固定为 8 MiB，所以 Nix 表达式里极深的递归会直接崩溃，而不是报
@@ -92,8 +95,6 @@ nix run home-manager -- init --switch
 - 指向 GitHub 分支的 flake 引用（包括 `nixpkgs` 和 `home-manager`）要通过
   GitHub API 解析，不带 token 时每个 IP 每小时只能请求 60 次。多人共用出口
   IP 时，在 `~/.config/nix/nix.conf` 里加上 `access-tokens = github.com=<token>`。
-- 每次构建的代码签名都不同，所以在设备上重新构建的包和缓存里的版本签名不
-  同，`nix build --rebuild` 会报告结果不确定。
 - 用 `dlopen` 加载的库不能使用另一个以 `RTLD_GLOBAL` 加载的库的符号。依赖
   这一点的插件机制需要修改，zsh 的模块就是这样处理的。
 - C 库的 `tmpfile()` 总是失败：它把文件建在应用不能写入的 `/tmp`，而且不看

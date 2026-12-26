@@ -38,7 +38,7 @@ Run in HiShell, using the file from the
 [latest release](https://github.com/nix-ohos/nix/releases):
 
 ```sh
-curl -LO https://github.com/nix-ohos/nix/releases/download/2.35.7-ohos.4/nix-2.35.7-aarch64-ohos.tar.gz
+curl -LO https://github.com/nix-ohos/nix/releases/download/2.35.7-ohos.5/nix-2.35.7-aarch64-ohos.tar.gz
 tar xzf nix-2.35.7-aarch64-ohos.tar.gz
 sh nix-2.35.7-aarch64-ohos/install
 ```
@@ -93,6 +93,10 @@ that Home Manager configures load Nix, as the lines the installer adds to
 ## Caveats
 
 - There is no build sandbox: HarmonyOS does not let apps create namespaces.
+  Without one, Nix builds an output that already exists (`nix build --rebuild`)
+  into a temporary path and then rewrites that path in the files. A file that
+  contains its own store path can come out laid out differently, and
+  `nix build --rebuild` then reports the package as not deterministic.
 - `nix-store --optimise` saves little: HarmonyOS allows hard links to symbolic
   links but not to files, so only symbolic links are deduplicated.
 - The main thread's stack is fixed at 8 MiB, so very deep recursion in Nix
@@ -103,9 +107,6 @@ that Home Manager configures load Nix, as the lines the installer adds to
   are resolved through the GitHub API, which allows 60 requests per hour per IP
   address without a token. Behind a shared IP address, add
   `access-tokens = github.com=<token>` to `~/.config/nix/nix.conf`.
-- Code signatures differ on every build, so a package rebuilt on the device
-  differs from the cached one in its signature, and `nix build --rebuild`
-  reports it as not deterministic.
 - A library loaded with `dlopen` cannot use the symbols of another library
   loaded with `RTLD_GLOBAL`. Plugin systems that rely on that need changes, as
   zsh's modules did.
