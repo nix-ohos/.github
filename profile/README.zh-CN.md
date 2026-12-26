@@ -64,9 +64,9 @@ nix profile add nixpkgs#jq
 都要改。
 
 除了 Nix 和标准环境，缓存里还有常用的命令行工具，比如 Git、GnuPG、OpenSSH、
-curl、rsync、ripgrep、fd、fzf、jq、bat、eza、tmux、Zsh、fish、Vim、Emacs
-（`emacs-nox`）和 Starship，以及 C 和 C++（Clang）、Rust、Go、Python、Perl、
-Lua 的编译器和解释器。缓存里还没有的包会在设备上构建。
+curl、rsync、ripgrep、fd、fzf、jq、bat、eza、tmux、Zsh、fish、Vim、Neovim、
+Emacs（`emacs-nox`）、Starship 和 uv，以及 C 和 C++（Clang）、Rust、Go、Python、
+Perl、Ruby、Lua 的编译器和解释器。缓存里还没有的包会在设备上构建。
 
 ## Home Manager
 
