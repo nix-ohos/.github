@@ -68,8 +68,13 @@ installer to skip it.
 
 In your own flakes, use `github:nix-ohos/nixpkgs/ohos-26.11` as the Nixpkgs
 input and `aarch64-ohos` as the system. The templates of `nix flake init` use
-upstream Nixpkgs, so change both there. Packages that are not in the cache yet
-are built on the device.
+upstream Nixpkgs, so change both there.
+
+Besides Nix and the standard environment, the cache has common command-line
+tools, among them Git, GnuPG, OpenSSH, curl, rsync, ripgrep, fd, fzf, jq, bat,
+eza, tmux, Zsh, fish, Vim, Emacs (`emacs-nox`) and Starship, and the compilers
+and interpreters for C and C++ (Clang), Rust, Go, Python, Perl and Lua.
+Packages that are not in the cache yet are built on the device.
 
 ## Home Manager
 
@@ -104,6 +109,9 @@ that Home Manager configures load Nix, as the lines the installer adds to
 - A library loaded with `dlopen` cannot use the symbols of another library
   loaded with `RTLD_GLOBAL`. Plugin systems that rely on that need changes, as
   zsh's modules did.
+- The C library's `tmpfile()` always fails: it creates the file in `/tmp`,
+  which apps may not write to, and ignores `TMPDIR`. Programs that use it need
+  changes, as fontforge did.
 - Apps may not use `ptrace` or FUSE, so there is no strace or gdb, and
   `rclone mount` and similar commands do not work.
 - There is no GHC for HarmonyOS yet, so programs written in Haskell

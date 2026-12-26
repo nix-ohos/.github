@@ -61,7 +61,12 @@ nix profile add nixpkgs#jq
 
 在自己的 flake 里，把 Nixpkgs 输入写成 `github:nix-ohos/nixpkgs/ohos-26.11`，
 系统写成 `aarch64-ohos`。`nix flake init` 的模板用的是上游 Nixpkgs，这两处
-都要改。缓存里还没有的包会在设备上构建。
+都要改。
+
+除了 Nix 和标准环境，缓存里还有常用的命令行工具，比如 Git、GnuPG、OpenSSH、
+curl、rsync、ripgrep、fd、fzf、jq、bat、eza、tmux、Zsh、fish、Vim、Emacs
+（`emacs-nox`）和 Starship，以及 C 和 C++（Clang）、Rust、Go、Python、Perl、
+Lua 的编译器和解释器。缓存里还没有的包会在设备上构建。
 
 ## Home Manager
 
@@ -91,6 +96,8 @@ nix run home-manager -- init --switch
   同，`nix build --rebuild` 会报告结果不确定。
 - 用 `dlopen` 加载的库不能使用另一个以 `RTLD_GLOBAL` 加载的库的符号。依赖
   这一点的插件机制需要修改，zsh 的模块就是这样处理的。
+- C 库的 `tmpfile()` 总是失败：它把文件建在应用不能写入的 `/tmp`，而且不看
+  `TMPDIR`。用到它的程序需要修改，fontforge 就是这样处理的。
 - 应用不能使用 `ptrace` 和 FUSE，所以没有 strace 和 gdb，`rclone mount` 之类
   的命令也用不了。
 - 鸿蒙上还没有 GHC，所以 Haskell 写的程序（ShellCheck、pandoc、nixfmt）以及
