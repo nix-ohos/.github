@@ -112,6 +112,12 @@ that Home Manager configures load Nix, as the lines the installer adds to
 - The C library's `tmpfile()` always fails: it creates the file in `/tmp`,
   which apps may not write to, and ignores `TMPDIR`. Programs that use it need
   changes, as fontforge did.
+- The home directory is on hmdfs, which shows every file as owned by another
+  user, sets the modes itself and cannot hold Unix sockets. Programs that check
+  the owner or mode of their files need changes, as Git, OpenSSH, GnuPG, pass,
+  Vim and Neovim did. The sshd of Nixpkgs needs `StrictModes no` to accept
+  `~/.ssh/authorized_keys`, and a directory created there under `umask 077`
+  cannot be entered, even by the program that created it.
 - Apps may not use `ptrace` or FUSE, so there is no strace or gdb, and
   `rclone mount` and similar commands do not work.
 - There is no GHC for HarmonyOS yet, so programs written in Haskell

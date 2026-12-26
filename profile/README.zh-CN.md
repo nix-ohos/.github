@@ -98,6 +98,11 @@ nix run home-manager -- init --switch
   这一点的插件机制需要修改，zsh 的模块就是这样处理的。
 - C 库的 `tmpfile()` 总是失败：它把文件建在应用不能写入的 `/tmp`，而且不看
   `TMPDIR`。用到它的程序需要修改，fontforge 就是这样处理的。
+- 主目录在 hmdfs 上：所有文件都显示为属于另一个用户，权限位由文件系统自己
+  决定，也不能放 Unix socket。检查自身文件属主或权限的程序需要修改，Git、
+  OpenSSH、GnuPG、pass、Vim 和 Neovim 就是这样处理的。Nixpkgs 的 sshd 需要
+  `StrictModes no` 才会接受 `~/.ssh/authorized_keys`；在主目录里以
+  `umask 077` 创建的目录，连创建它的程序自己也进不去。
 - 应用不能使用 `ptrace` 和 FUSE，所以没有 strace 和 gdb，`rclone mount` 之类
   的命令也用不了。
 - 鸿蒙上还没有 GHC，所以 Haskell 写的程序（ShellCheck、pandoc、nixfmt）以及
