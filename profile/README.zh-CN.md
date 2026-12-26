@@ -98,6 +98,11 @@ nix run home-manager -- init --switch
   这一点的插件机制需要修改，zsh 的模块就是这样处理的。
 - C 库的 `tmpfile()` 总是失败：它把文件建在应用不能写入的 `/tmp`，而且不看
   `TMPDIR`。用到它的程序需要修改，fontforge 就是这样处理的。
+- 进程调用某些较新的系统调用（如 `openat2`、`clone3`、`close_range`）时，系
+  统会直接杀掉它，而不是返回 `ENOSYS`。先尝试这些调用、失败再回退的程序需要
+  修改，uv 就是这样处理的。
+- PyPI 上没有鸿蒙的 wheel。pip 和 uv 安装纯 Python 的 wheel，带本地代码的包
+  从源码构建，这需要 C 编译器，例如在 `nix shell nixpkgs#clang` 里。
 - 主目录在 hmdfs 上：所有文件都显示为属于另一个用户，权限位由文件系统自己
   决定，也不能放 Unix socket。检查自身文件属主或权限的程序需要修改，Git、
   OpenSSH、GnuPG、pass、Vim 和 Neovim 就是这样处理的。Nixpkgs 的 sshd 需要

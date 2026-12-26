@@ -112,6 +112,12 @@ that Home Manager configures load Nix, as the lines the installer adds to
 - The C library's `tmpfile()` always fails: it creates the file in `/tmp`,
   which apps may not write to, and ignores `TMPDIR`. Programs that use it need
   changes, as fontforge did.
+- The system kills a process that makes certain newer system calls, such as
+  `openat2`, `clone3` and `close_range`, instead of returning `ENOSYS`, so
+  programs that try them and fall back need changes, as uv did.
+- PyPI has no wheels for HarmonyOS. pip and uv install pure Python wheels and
+  build packages with native code from source, which needs a C compiler, for
+  example in `nix shell nixpkgs#clang`.
 - The home directory is on hmdfs, which shows every file as owned by another
   user, sets the modes itself and cannot hold Unix sockets. Programs that check
   the owner or mode of their files need changes, as Git, OpenSSH, GnuPG, pass,
