@@ -74,7 +74,7 @@ Besides Nix and the standard environment, the cache has common command-line
 tools, among them Git, GnuPG, OpenSSH, curl, rsync, ripgrep, fd, fzf, jq, bat,
 eza, tmux, Zsh, fish, Vim, Neovim, Emacs (`emacs-nox`), Starship and uv, and
 the compilers and interpreters for C and C++ (Clang), Rust, Go, Python, Perl,
-Ruby and Lua.
+Ruby, Lua and Node.js (with npm).
 Packages that are not in the cache yet are built on the device.
 
 ## Home Manager
