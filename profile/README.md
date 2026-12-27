@@ -71,8 +71,10 @@ input and `aarch64-ohos` as the system. The templates of `nix flake init` use
 upstream Nixpkgs, so change both there.
 
 Besides Nix and the standard environment, the cache has common command-line
-tools, among them Git, GnuPG, OpenSSH, curl, rsync, ripgrep, fd, fzf, jq, bat,
-eza, tmux, Zsh, fish, Vim, Neovim, Emacs (`emacs-nox`), Starship and uv, and
+tools, among them Git, delta, gitui, GnuPG, OpenSSH, mosh, curl, xh, rsync,
+ripgrep, fd, fzf, jq, bat, eza, tmux, Zellij, Zsh, fish, Vim, Neovim, Helix,
+Emacs (`emacs-nox`), Starship, uv, gopls and the Nix tools alejandra, statix,
+deadnix and nvd, and
 the compilers and interpreters for C and C++ (Clang), Rust, Go, Python, Perl,
 Ruby, Lua and Node.js (with npm).
 Packages that are not in the cache yet are built on the device.
@@ -126,6 +128,8 @@ that Home Manager configures load Nix, as the lines the installer adds to
   Vim and Neovim did. The sshd of Nixpkgs needs `StrictModes no` to accept
   `~/.ssh/authorized_keys`, and a directory created there under `umask 077`
   cannot be entered, even by the program that created it.
+- The C library accepts a locale only with the codeset spelled `UTF-8`:
+  `LANG=en_US.UTF-8` works, `en_US.utf8` and `C.utf8` do not.
 - Apps may not use `ptrace` or FUSE, so there is no strace or gdb, and
   `rclone mount` and similar commands do not work.
 - There is no GHC for HarmonyOS yet, so programs written in Haskell

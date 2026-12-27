@@ -63,9 +63,10 @@ nix profile add nixpkgs#jq
 系统写成 `aarch64-ohos`。`nix flake init` 的模板用的是上游 Nixpkgs，这两处
 都要改。
 
-除了 Nix 和标准环境，缓存里还有常用的命令行工具，比如 Git、GnuPG、OpenSSH、
-curl、rsync、ripgrep、fd、fzf、jq、bat、eza、tmux、Zsh、fish、Vim、Neovim、
-Emacs（`emacs-nox`）、Starship 和 uv，以及 C 和 C++（Clang）、Rust、Go、Python、
+除了 Nix 和标准环境，缓存里还有常用的命令行工具，比如 Git、delta、gitui、
+GnuPG、OpenSSH、mosh、curl、xh、rsync、ripgrep、fd、fzf、jq、bat、eza、tmux、
+Zellij、Zsh、fish、Vim、Neovim、Helix、Emacs（`emacs-nox`）、Starship、uv、gopls，
+Nix 工具 alejandra、statix、deadnix、nvd，以及 C 和 C++（Clang）、Rust、Go、Python、
 Perl、Ruby、Lua、Node.js（含 npm）的编译器和解释器。缓存里还没有的包会在设备上构建。
 
 ## Home Manager
@@ -109,6 +110,8 @@ nix run home-manager -- init --switch
   OpenSSH、GnuPG、pass、Vim 和 Neovim 就是这样处理的。Nixpkgs 的 sshd 需要
   `StrictModes no` 才会接受 `~/.ssh/authorized_keys`；在主目录里以
   `umask 077` 创建的目录，连创建它的程序自己也进不去。
+- C 库只接受字符集写作 `UTF-8` 的 locale：`LANG=en_US.UTF-8` 可以，
+  `en_US.utf8` 和 `C.utf8` 不行。
 - 应用不能使用 `ptrace` 和 FUSE，所以没有 strace 和 gdb，`rclone mount` 之类
   的命令也用不了。
 - 鸿蒙上还没有 GHC，所以 Haskell 写的程序（ShellCheck、pandoc、nixfmt）以及
