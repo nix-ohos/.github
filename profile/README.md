@@ -76,7 +76,8 @@ ripgrep, fd, fzf, jq, bat, eza, tmux, Zellij, Zsh, fish, Vim, Neovim, Helix,
 Emacs (`emacs-nox`), Starship, uv, gopls and the Nix tools alejandra, statix,
 deadnix and nvd, and
 the compilers and interpreters for C and C++ (Clang), Rust, Go, Python, Perl,
-Ruby, Lua and Node.js (with npm).
+Ruby, Lua and Node.js (with npm), and Python packages such as NumPy, pandas,
+pydantic, Black and pipx, as well as Graphviz and memcached.
 Packages that are not in the cache yet are built on the device.
 
 ## Home Manager
@@ -118,7 +119,15 @@ that Home Manager configures load Nix, as the lines the installer adds to
   changes, as fontforge did.
 - The system kills a process that makes certain newer system calls, such as
   `openat2`, `clone3` and `close_range`, instead of returning `ENOSYS`, so
-  programs that try them and fall back need changes, as uv did.
+  programs that try them and fall back need changes, as uv and D-Bus did. It
+  also kills processes that call `setreuid` or `setregid`, which Python's
+  `subprocess` uses for its `user` and `group` arguments.
+- Python's `pathlib.Path.copy()` fails: the system rejects the `FICLONE`
+  request with an error that Python does not expect. `shutil.copy()` works.
+- Stripping a program or library after it is linked removes its signature,
+  and HarmonyOS then refuses to run or load it. scikit-build-core strips by
+  default, so when pip builds a package with it, set
+  `SKBUILD_INSTALL_STRIP=false`.
 - PyPI has no wheels for HarmonyOS. pip and uv install pure Python wheels and
   build packages with native code from source, which needs a C compiler, for
   example in `nix shell nixpkgs#clang`.

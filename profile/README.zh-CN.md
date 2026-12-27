@@ -67,7 +67,8 @@ nix profile add nixpkgs#jq
 GnuPG、OpenSSH、mosh、curl、xh、rsync、ripgrep、fd、fzf、jq、bat、eza、tmux、
 Zellij、Zsh、fish、Vim、Neovim、Helix、Emacs（`emacs-nox`）、Starship、uv、gopls，
 Nix 工具 alejandra、statix、deadnix、nvd，以及 C 和 C++（Clang）、Rust、Go、Python、
-Perl、Ruby、Lua、Node.js（含 npm）的编译器和解释器。缓存里还没有的包会在设备上构建。
+Perl、Ruby、Lua、Node.js（含 npm）的编译器和解释器，NumPy、pandas、pydantic、
+Black、pipx 等 Python 包，以及 Graphviz 和 memcached。缓存里还没有的包会在设备上构建。
 
 ## Home Manager
 
@@ -102,7 +103,13 @@ nix run home-manager -- init --switch
   `TMPDIR`。用到它的程序需要修改，fontforge 就是这样处理的。
 - 进程调用某些较新的系统调用（如 `openat2`、`clone3`、`close_range`）时，系
   统会直接杀掉它，而不是返回 `ENOSYS`。先尝试这些调用、失败再回退的程序需要
-  修改，uv 就是这样处理的。
+  修改，uv 和 D-Bus 就是这样处理的。调用 `setreuid` 或 `setregid` 的进程也会被
+  杀掉，Python 的 `subprocess` 处理 `user`、`group` 参数时就会调用它们。
+- Python 的 `pathlib.Path.copy()` 会失败：系统拒绝 `FICLONE` 请求时返回的错误
+  不在 Python 预期之内。`shutil.copy()` 正常。
+- 程序或库链接后再 strip 会丢掉签名，鸿蒙随后拒绝运行或加载它。
+  scikit-build-core 默认会 strip，所以 pip 用它构建包时，请设置
+  `SKBUILD_INSTALL_STRIP=false`。
 - PyPI 上没有鸿蒙的 wheel。pip 和 uv 安装纯 Python 的 wheel，带本地代码的包
   从源码构建，这需要 C 编译器，例如在 `nix shell nixpkgs#clang` 里。
 - 主目录在 hmdfs 上：所有文件都显示为属于另一个用户，权限位由文件系统自己
