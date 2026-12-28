@@ -131,6 +131,12 @@ that Home Manager configures load Nix, as the lines the installer adds to
 - PyPI has no wheels for HarmonyOS. pip and uv install pure Python wheels and
   build packages with native code from source, which needs a C compiler, for
   example in `nix shell nixpkgs#clang`.
+- Rust programs that use a recent `chrono` (through `iana-time-zone` 0.1.63 or
+  later) fail to link with `unable to find library -ltime_service_ndk`: on
+  HarmonyOS that crate asks the system for the time zone, through a library
+  the linker does not look for in `/system/lib64/ndk`. Build them with
+  `RUSTFLAGS="-L native=/system/lib64/ndk"`. Packages in Nixpkgs that need it,
+  such as ruff, just and nushell, do not build yet.
 - The home directory is on hmdfs, which shows every file as owned by another
   user, sets the modes itself and cannot hold Unix sockets. Programs that check
   the owner or mode of their files need changes, as Git, OpenSSH, GnuPG, pass,

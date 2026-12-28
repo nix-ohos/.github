@@ -112,6 +112,11 @@ nix run home-manager -- init --switch
   `SKBUILD_INSTALL_STRIP=false`。
 - PyPI 上没有鸿蒙的 wheel。pip 和 uv 安装纯 Python 的 wheel，带本地代码的包
   从源码构建，这需要 C 编译器，例如在 `nix shell nixpkgs#clang` 里。
+- 用了较新 `chrono` 的 Rust 程序（经由 `iana-time-zone` 0.1.63 及以上）链接时报
+  `unable to find library -ltime_service_ndk`：这个 crate 在鸿蒙上向系统查询
+  时区，用到的库在 `/system/lib64/ndk`，链接器不会去那里找。构建时设置
+  `RUSTFLAGS="-L native=/system/lib64/ndk"` 即可。Nixpkgs 里需要它的包，例如
+  ruff、just 和 nushell，暂时还不能构建。
 - 主目录在 hmdfs 上：所有文件都显示为属于另一个用户，权限位由文件系统自己
   决定，也不能放 Unix socket。检查自身文件属主或权限的程序需要修改，Git、
   OpenSSH、GnuPG、pass、Vim 和 Neovim 就是这样处理的。Nixpkgs 的 sshd 需要
