@@ -33,7 +33,7 @@ Nixpkgs。这不是 NixOS：Nix 以单用户方式装在 HiShell 终端应用里
 在 HiShell 里运行，文件来自[最新版本](https://github.com/nix-ohos/nix/releases)：
 
 ```sh
-curl -LO https://github.com/nix-ohos/nix/releases/download/2.35.7-ohos.5/nix-2.35.7-aarch64-ohos.tar.gz
+curl -LO https://github.com/nix-ohos/nix/releases/download/2.35.7-ohos.6/nix-2.35.7-aarch64-ohos.tar.gz
 tar xzf nix-2.35.7-aarch64-ohos.tar.gz
 sh nix-2.35.7-aarch64-ohos/install
 ```
